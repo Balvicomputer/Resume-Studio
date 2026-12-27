@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate 5-in-1 Resume Studio (Full Version)</title>
+    <style>
+        /* ================= BASE & PRINT ================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        :root { --dynamic-color: #1e3a8a; --paper: #ffffff; --text-dark: #222222; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #cbd5e1; display: flex; justify-content: center; padding: 20px; padding-top: 80px; color: var(--text-dark); }
+        
+        /* ================= DASHBOARD ================= */
+        .master-dashboard { position: fixed; top: 0; left: 0; width: 100%; background: #111827; padding: 12px 20px; display: flex; justify-content: center; align-items: center; gap: 15px; z-index: 10000; box-shadow: 0 4px 15px rgba(0,0,0,0.3); flex-wrap: wrap; }
+        .dash-group { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 30px; }
+        .dash-btn { background: transparent; color: white; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; cursor: pointer; transition: 0.3s; }
+        .dash-btn:hover { background: rgba(255,255,255,0.2); }
+        .dash-btn.active { background: white; color: #111827; }
+        .print-btn { background: #10b981; color: white; border: none; padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+        .print-btn:hover { background: #059669; }
+        input[type="color"] { -webkit-appearance: none; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; padding: 0; }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: 2px solid white; border-radius: 50%; }
+
+        /* ================= SHARED TOOLS ================= */
+        [contenteditable="true"] { outline: none; border-bottom: 1px dashed transparent; transition: 0.2s; }
+        [contenteditable="true"]:hover, [contenteditable="true"]:focus { border-bottom: 1px dashed var(--dynamic-color); background-color: rgba(0,0,0,0.03); }
+        .item-box { position: relative; }
+        .del-btn { position: absolute; top: 0; right: 0; background: #ef4444; color: white; border: none; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; font-size: 12px; font-weight: bold; display: none; align-items: center; justify-content: center; z-index: 10; }
+        .item-box:hover > .del-btn { display: flex; }
+        .add-btn { width: 100%; padding: 6px; margin-top: 8px; background: transparent; color: var(--dynamic-color); border: 1px dashed var(--dynamic-color); border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: bold; opacity: 0.7; }
+        .add-btn:hover { opacity: 1; background: rgba(0,0,0,0.05); }
+        .img-trigger { cursor: pointer; position: relative; overflow: hidden; background: #eee; display: flex; align-items: center; justify-content: center;}
+        .img-trigger img { width: 100%; height: 100%; object-fit: cover; }
+        .img-hint { position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.6); color: white; font-size: 10px; text-align: center; padding: 4px 0; pointer-events: none; }
+
+        /* ================= A4 PAPER ================= */
+        .resume-template { width: 210mm; height: 297mm; background: var(--paper); box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: none; overflow: hidden; position: relative; }
+        .resume-template.active { display: flex; }
+
+        /* ======== T1: CLASSIC MAROON STYLE ======== */
+        #temp1 { flex-direction: row; }
+        #temp1 .left-panel { width: 38%; background-color: var(--dynamic-color); color: white; padding: 40px 30px; }
+        #temp1 .right-panel { width: 62%; padding: 40px; }
+        #temp1 .t1-img { width: 150px; height: 150px; border-radius: 50%; border: 3px solid white; margin: 0 auto 30px; }
+        #temp1 .t1-title { font-size: 14px; font-weight: bold; text-transform: uppercase; margin: 25px 0 15px; border-bottom: 2px solid white; padding-bottom: 5px; }
+        #temp1 .t1-title-right { color: var(--dynamic-color); font-size: 16px; font-weight: bold; border-bottom: 2px solid var(--dynamic-color); margin: 25px 0 15px; padding-bottom: 5px; text-transform: uppercase;}
+        #temp1 .t1-contact { font-size: 12px; margin-bottom: 15px; display: flex; gap: 10px; align-items: flex-start;}
+        #temp1 .t1-name { color: var(--dynamic-color); font-size: 28px; font-weight: 900; margin-bottom: 5px; text-transform: uppercase;}
+        #temp1 .t1-job { color: #888; font-weight: bold; font-size: 14px; margin-bottom: 20px;}
+        #temp1 .t1-skill-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; cursor: pointer; }
+        #temp1 .t1-skill-fill { height: 100%; background: white; border-radius: 3px; pointer-events: none;}
+        #temp1 .t1-timeline { border-left: 2px solid var(--dynamic-color); padding-left: 15px; margin-left: 5px; }
+        #temp1 .t1-item { position: relative; margin-bottom: 15px; }
+        #temp1 .t1-item::before { content:''; position:absolute; left:-22px; top:3px; width:10px; height:10px; background:var(--dynamic-color); border-radius:50%; }
+
+        /* ======== T2: PREMIUM CORPORATE ======== */
+        #temp2 { flex-direction: row; }
+        #temp2 .sidebar { width: 35%; background: #1e293b; color: white; padding: 40px 30px; }
+        #temp2 .main { width: 65%; padding: 40px; }
+        #temp2 .t2-img { width: 140px; height: 140px; border-radius: 20px; border: 3px solid var(--dynamic-color); margin: 0 auto 30px; }
+        #temp2 .t2-name { font-size: 32px; font-weight: 900; color: #1e293b; line-height: 1.1; margin-bottom: 5px; text-transform: uppercase;}
+        #temp2 .t2-job { font-size: 15px; font-weight: bold; color: var(--dynamic-color); margin-bottom: 25px; text-transform: uppercase;}
+        #temp2 .t2-title { font-size: 14px; color: var(--dynamic-color); text-transform: uppercase; font-weight: bold; margin: 25px 0 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; }
+        #temp2 .t2-title-main { font-size: 16px; font-weight: bold; color: #1e293b; text-transform: uppercase; margin: 25px 0 15px; display: flex; align-items: center; }
+        #temp2 .t2-title-main::before { content:''; width: 15px; height: 4px; background: var(--dynamic-color); margin-right: 10px; }
+        #temp2 .t2-skill-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; cursor: pointer; }
+        #temp2 .t2-skill-fill { height: 100%; background: var(--dynamic-color); border-radius: 3px; pointer-events: none;}
+        #temp2 .t2-pill { background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 15px; font-size: 12px; margin-bottom: 5px; display: inline-block; }
+
+        /* ======== T3: FRESHER DYNAMIC ======== */
+        #temp3 { flex-direction: column; }
+        #temp3 .t3-header { padding: 40px; border-bottom: 6px solid var(--dynamic-color); display: flex; gap: 30px; align-items: center; }
+        #temp3 .t3-img { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--dynamic-color); }
+        #temp3 .t3-name { font-size: 34px; font-weight: 900; text-transform: uppercase; margin-bottom: 5px; }
+        #temp3 .t3-job { font-size: 16px; font-weight: bold; color: var(--dynamic-color); text-transform: uppercase; }
+        #temp3 .t3-body { display: flex; flex-grow: 1; }
+        #temp3 .t3-col-left { width: 55%; padding: 30px 25px 30px 40px; }
+        #temp3 .t3-col-right { width: 45%; padding: 30px 40px 30px 25px; border-left: 1px solid #ddd; background: #fafafa; }
+        #temp3 .t3-title { font-size: 16px; font-weight: bold; color: var(--dynamic-color); text-transform: uppercase; margin-bottom: 15px; display: flex; align-items: center;}
+        #temp3 .t3-title::after { content:''; flex-grow:1; height:2px; background:#ddd; margin-left:10px; }
+        #temp3 .t3-skill-bg { width: 100%; height: 8px; background: #ddd; border-radius: 4px; cursor: pointer; }
+        #temp3 .t3-skill-fill { height: 100%; background: var(--dynamic-color); border-radius: 4px; pointer-events: none;}
+        #temp3 .t3-tag { border: 1.5px solid var(--dynamic-color); color: var(--dynamic-color); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; margin: 0 5px 5px 0;}
+
+        /* ======== T4: EXECUTIVE CLEAN ======== */
+        #temp4 { padding: 50px; flex-direction: column; position: relative; }
+        #temp4 .t4-top-accent { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: var(--dynamic-color); }
+        #temp4 .t4-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; }
+        #temp4 .t4-name { font-size: 38px; font-weight: 800; color: #111; margin-bottom: 4px; text-transform: uppercase; }
+        #temp4 .t4-role { font-size: 16px; font-weight: 600; color: var(--dynamic-color); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
+        #temp4 .t4-contact-bar { display: flex; flex-wrap: wrap; gap: 15px; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; padding: 10px 0; font-size: 12px; color: #555; font-weight: 500; }
+        #temp4 .t4-img { width: 120px; height: 120px; border-radius: 8px; border: 1px solid #ddd; }
+        #temp4 .t4-main { display: flex; gap: 40px; flex-grow: 1; }
+        #temp4 .t4-title { font-size: 14px; font-weight: 700; color: #111; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 15px; padding-bottom: 5px; border-bottom: 2px solid var(--dynamic-color); display: inline-block; }
+        #temp4 .t4-timeline { border-left: 1px solid #ddd; padding-left: 20px; margin-left: 5px; margin-bottom: 30px; }
+        #temp4 .t4-item { position: relative; margin-bottom: 20px; }
+        #temp4 .t4-item::before { content: ''; position: absolute; left: -24.5px; top: 4px; width: 8px; height: 8px; background: #fff; border: 2px solid var(--dynamic-color); border-radius: 50%; }
+        #temp4 .t4-tag { background: rgba(0,0,0,0.04); color: var(--dynamic-color); padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; border: 1px solid #eee; display: inline-block; margin: 0 5px 5px 0;}
+
+        /* ======== T5: MATERIAL UI ======== */
+        #temp5 { background: #f1f5f9; padding: 0; flex-direction: column; }
+        #temp5 .t5-banner { width: 100%; height: 180px; background: var(--dynamic-color); border-radius: 0 0 30px 30px; position: absolute; top: 0; left: 0; }
+        #temp5 .t5-content { padding: 40px; position: relative; z-index: 2; display: flex; gap: 30px; margin-top: 40px;}
+        #temp5 .t5-left { width: 35%; display: flex; flex-direction: column; gap: 20px; }
+        #temp5 .t5-right { width: 65%; display: flex; flex-direction: column; gap: 20px; }
+        #temp5 .t5-card { background: #fff; border-radius: 16px; padding: 25px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); position: relative;}
+        #temp5 .t5-profile-card { text-align: center; margin-top: -30px; padding-top: 0; }
+        #temp5 .t5-img { width: 140px; height: 140px; border-radius: 50%; border: 6px solid #fff; margin: 0 auto 15px; transform: translateY(-30px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        #temp5 .t5-name { font-size: 24px; font-weight: 800; color: #111; margin-top: -20px; text-transform: uppercase;}
+        #temp5 .t5-job { font-size: 13px; font-weight: 700; color: var(--dynamic-color); text-transform: uppercase; margin-bottom: 20px; }
+        #temp5 .t5-contact { font-size: 12px; color: #666; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;}
+        #temp5 .t5-title { font-size: 16px; font-weight: 800; color: #111; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; text-transform: uppercase;}
+        #temp5 .t5-title::before { content: ''; width: 12px; height: 12px; background: var(--dynamic-color); border-radius: 4px; }
+        #temp5 .t5-timeline-item { margin-bottom: 20px; position: relative; padding-left: 20px; border-left: 2px solid #e2e8f0; }
+        #temp5 .t5-timeline-item::after { content:''; position: absolute; left: -6px; top: 0; width: 10px; height: 10px; background: var(--dynamic-color); border-radius: 50%; box-shadow: 0 0 0 3px #fff;}
+        #temp5 .t5-role-text { font-size: 15px; font-weight: 800; color: #111; }
+        #temp5 .t5-date-text { font-size: 11px; font-weight: 700; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 12px; display: inline-block; margin-left: 10px;}
+        #temp5 .t5-skill-bg { width: 100%; height: 8px; background: #f1f5f9; border-radius: 4px; cursor: pointer; margin-top: 5px; }
+        #temp5 .t5-skill-fill { height: 100%; background: var(--dynamic-color); border-radius: 4px; pointer-events: none;}
+        #temp5 .t5-tag { background: #f1f5f9; color: #475569; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; margin: 0 5px 5px 0;}
+
+        @media print { body { background: none; padding: 0; } .no-print { display: none !important; } [contenteditable="true"] { border: none !important; background: transparent !important; } .resume-template { box-shadow: none; width: 100%; height: 100%; } }
+    </style>
+</head>
+<body>
+
+<input type="file" id="globalPicUpload" accept="image/*" style="display: none;">
+
+<!-- ================= MASTER DASHBOARD ================= -->
+<div class="master-dashboard no-print">
+    <div class="dash-group">
+        <button class="dash-btn active" onclick="switchTemplate('temp1', this)">1. Classic</button>
+        <button class="dash-btn" onclick="switchTemplate('temp2', this)">2. Premium</button>
+        <button class="dash-btn" onclick="switchTemplate('temp3', this)">3. Fresher</button>
+        <button class="dash-btn" onclick="switchTemplate('temp4', this)">4. Executive</button>
+        <button class="dash-btn" onclick="switchTemplate('temp5', this)" style="color:#38bdf8;">5. ✨ Material</button>
+    </div>
+    <div class="dash-group">
+        <span style="color:white; font-size:13px; font-weight:bold;">Theme Color:</span>
+        <input type="color" id="themeColor" value="#1e3a8a" title="Change Color">
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨️ Download PDF</button>
+</div>
+
+<!-- ======================================================= -->
+<!-- ================= T1: CLASSIC (FULL) ================== -->
+<!-- ======================================================= -->
+<div id="temp1" class="resume-template active">
+    <div class="left-panel">
+        <div class="img-trigger t1-img" onclick="document.getElementById('globalPicUpload').click()"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ccc'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>" class="sync-pic"><div class="img-hint no-print">Upload</div></div>
+        
+        <div class="t1-title" contenteditable="true">Contact</div>
+        <div id="t1-contact-list">
+            <div class="t1-contact item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">📍 Your Town, Devdhumi Dwarka</span></div>
+            <div class="t1-contact item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">📞 9000000000</span></div>
+            <div class="t1-contact item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">📧 yourname@example.com</span></div>
+        </div>
+        <button class="add-btn no-print" style="color:white; border-color:white;" onclick="addBasic('t1-contact-list', 't1-contact item-box')">+ Contact</button>
+
+        <div class="t1-title" contenteditable="true">Skills</div>
+        <div id="t1-skill-list">
+            <div class="item-box" style="margin-bottom:10px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;"><span contenteditable="true">Patient Advocacy</span><span class="val">95%</span></div><div class="t1-skill-bg" onclick="updateSkillBar(event, this)"><div class="t1-skill-fill" style="width:95%;"></div></div></div>
+            <div class="item-box" style="margin-bottom:10px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;"><span contenteditable="true">Emergency Care</span><span class="val">88%</span></div><div class="t1-skill-bg" onclick="updateSkillBar(event, this)"><div class="t1-skill-fill" style="width:88%;"></div></div></div>
+            <div class="item-box" style="margin-bottom:10px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;"><span contenteditable="true">Basic Patient Care</span><span class="val">61%</span></div><div class="t1-skill-bg" onclick="updateSkillBar(event, this)"><div class="t1-skill-fill" style="width:61%;"></div></div></div>
+        </div>
+        <button class="add-btn no-print" style="color:white; border-color:white;" onclick="addSkillItem('t1-skill-list', 't1-skill-bg', 't1-skill-fill')">+ Skill</button>
+
+        <div class="t1-title" contenteditable="true">Languages</div>
+        <div id="t1-lang-list">
+            <div class="item-box t1-contact"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">Gujarati</span></div>
+            <div class="item-box t1-contact"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">Hindi</span></div>
+            <div class="item-box t1-contact"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">English</span></div>
+        </div>
+        <button class="add-btn no-print" style="color:white; border-color:white;" onclick="addBasic('t1-lang-list', 'item-box t1-contact')">+ Language</button>
+    </div>
+    
+    <div class="right-panel">
+        <div class="t1-name" contenteditable="true">Your Name</div>
+        <div class="t1-job" contenteditable="true">NURSING STAFF</div>
+        
+        <div class="t1-title-right" contenteditable="true">About Me</div>
+        <div style="font-size:13px; line-height:1.6; text-align:justify; margin-bottom:20px; color:#444;" contenteditable="true">
+            Dedicated Nursing Student with the ability to multitask and work well with others. Patient-Care oriented, bringing forth a compassionate attitude. Commited to utilizing my skills to help others while working towards the mission of a hospital.
+        </div>
+
+        <div class="t1-title-right" contenteditable="true">Experience</div>
+        <div class="t1-timeline" id="t1-exp-list">
+            <div class="t1-item item-box">
+                <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px;right:auto;">×</button>
+                <div style="font-weight:bold; font-size:14px; color:#111;" contenteditable="true">Nursing Intern | 3 Months</div>
+                <div style="font-size:12px; color:#666; margin-bottom:5px;" contenteditable="true">Guru Gobind Singh Govt. Hospital, Jamnagar</div>
+                <div style="font-size:12.5px; color:#444; line-height:1.4;" contenteditable="true">&#8226; Patient care, vitals & medication<br>&#8226; Dressing, IV assist, catheter care</div>
+            </div>
+            <div class="t1-item item-box">
+                <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px;right:auto;">×</button>
+                <div style="font-weight:bold; font-size:14px; color:#111;" contenteditable="true">Nursing Intern | 1 Month</div>
+                <div style="font-size:12px; color:#666; margin-bottom:5px;" contenteditable="true">Primary Health Centre (PHC), Jamnagar</div>
+                <div style="font-size:12.5px; color:#444; line-height:1.4;" contenteditable="true">&#8226; OPD work, immunization<br>&#8226; ANC/PNC check-ups</div>
+            </div>
+        </div>
+        <button class="add-btn no-print" onclick="addTL('t1-exp-list', 't1-item item-box', 't1')">+ Experience</button>
+
+        <div class="t1-title-right" contenteditable="true">Education</div>
+        <div class="t1-timeline" id="t1-edu-list">
+            <div class="t1-item item-box">
+                <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px;right:auto;">×</button>
+                <div style="font-weight:bold; font-size:14px; color:#111;" contenteditable="true">GNM Nursing (3rd Year) | 67%</div>
+                <div style="font-size:12px; color:#666;" contenteditable="true">2025 | Gujarat Nursing Council (GNC)</div>
+            </div>
+            <div class="t1-item item-box">
+                <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px;right:auto;">×</button>
+                <div style="font-weight:bold; font-size:14px; color:#111;" contenteditable="true">H.S.C (12th Grade) | 89.01%</div>
+                <div style="font-size:12px; color:#666;" contenteditable="true">2023 | GSHEB Board</div>
+            </div>
+        </div>
+        <button class="add-btn no-print" onclick="addTL('t1-edu-list', 't1-item item-box', 't1')">+ Education</button>
+    </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- ================= T2: PREMIUM (FULL) ================== -->
+<!-- ======================================================= -->
+<div id="temp2" class="resume-template">
+    <div class="sidebar">
+        <div class="img-trigger t2-img" onclick="document.getElementById('globalPicUpload').click()"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ccc'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>" class="sync-pic"><div class="img-hint no-print">Upload</div></div>
+        
+        <div class="t2-title" contenteditable="true">Contact Details</div>
+        <div id="t2-contact-list">
+            <div class="item-box" style="font-size:12px; margin-bottom:8px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">📍 Your Town, Devdhumi Dwarka</span></div>
+            <div class="item-box" style="font-size:12px; margin-bottom:8px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">📞 9000000000</span></div>
+            <div class="item-box" style="font-size:12px; margin-bottom:8px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">📧 yourname@example.com</span></div>
+        </div>
+        <button class="add-btn no-print" style="color:#888; border-color:#888;" onclick="addBasic('t2-contact-list', 'item-box', 'font-size:12px; margin-bottom:8px;')">+ Detail</button>
+
+        <div class="t2-title" contenteditable="true">Professional Skills</div>
+        <div id="t2-skill-list">
+            <div class="item-box" style="margin-bottom:12px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;"><span contenteditable="true">Patient Advocacy</span><span class="val">95%</span></div><div class="t2-skill-bg" onclick="updateSkillBar(event, this)"><div class="t2-skill-fill" style="width:95%;"></div></div></div>
+            <div class="item-box" style="margin-bottom:12px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;"><span contenteditable="true">Emergency Care</span><span class="val">88%</span></div><div class="t2-skill-bg" onclick="updateSkillBar(event, this)"><div class="t2-skill-fill" style="width:88%;"></div></div></div>
+            <div class="item-box" style="margin-bottom:12px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;"><span contenteditable="true">Basic Patient Care</span><span class="val">61%</span></div><div class="t2-skill-bg" onclick="updateSkillBar(event, this)"><div class="t2-skill-fill" style="width:61%;"></div></div></div>
+        </div>
+        <button class="add-btn no-print" style="color:#888; border-color:#888;" onclick="addSkillItem('t2-skill-list', 't2-skill-bg', 't2-skill-fill')">+ Skill</button>
+        
+        <div class="t2-title" contenteditable="true">Hobbies</div>
+        <div id="t2-hobby-list">
+            <div class="t2-pill item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button><span contenteditable="true">Dancing</span></div>
+            <div class="t2-pill item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button><span contenteditable="true">Music</span></div>
+            <div class="t2-pill item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button><span contenteditable="true">Travel</span></div>
+        </div>
+        <button class="add-btn no-print" style="color:#888; border-color:#888;" onclick="addBasic('t2-hobby-list', 't2-pill item-box')">+ Hobby</button>
+    </div>
+    
+    <div class="main">
+        <div class="t2-name" contenteditable="true">Your Name</div>
+        <div class="t2-job" contenteditable="true">NURSING STAFF</div>
+        
+        <div class="item-box" style="background:rgba(0,0,0,0.03); border-left:4px solid var(--dynamic-color); padding:15px; margin-bottom:25px;">
+            <button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:5px;right:5px;">×</button>
+            <div style="font-weight:bold; font-size:11px; color:#888; text-transform:uppercase;" contenteditable="true">Certification</div>
+            <div style="font-weight:bold; font-size:14px; color:#1e293b; margin-top:3px;" contenteditable="true">Provisional Registration Certificate: XXXXXXXXX</div>
+        </div>
+
+        <div class="t2-title-main" contenteditable="true">Clinical Experience</div>
+        <div id="t2-exp-list">
+            <div class="item-box" style="margin-bottom:20px;">
+                <button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <div style="font-weight:bold; font-size:15px; color:#1e293b;" contenteditable="true">Nursing Intern</div>
+                    <div style="font-size:12px; font-weight:bold; color:var(--dynamic-color);" contenteditable="true">3 Months</div>
+                </div>
+                <div style="font-size:13px; color:#666; margin-bottom:6px;" contenteditable="true">Guru Gobind Singh Govt. Hospital, Jamnagar</div>
+                <div style="font-size:13px; line-height:1.5; color:#444;" contenteditable="true">&#8226; Administered patient care, recorded vitals & medication.<br>&#8226; Assisted in IV placements, dressing, and catheter care.</div>
+            </div>
+            <div class="item-box" style="margin-bottom:20px;">
+                <button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <div style="font-weight:bold; font-size:15px; color:#1e293b;" contenteditable="true">Nursing Intern</div>
+                    <div style="font-size:12px; font-weight:bold; color:var(--dynamic-color);" contenteditable="true">1 Month</div>
+                </div>
+                <div style="font-size:13px; color:#666; margin-bottom:6px;" contenteditable="true">Primary Health Centre (PHC), Jamnagar</div>
+                <div style="font-size:13px; line-height:1.5; color:#444;" contenteditable="true">&#8226; Provided active support in OPD workflow.<br>&#8226; Conducted regular ANC/PNC check-ups and immunizations.</div>
+            </div>
+        </div>
+        <button class="add-btn no-print" onclick="addTL('t2-exp-list', 'item-box', 't2')">+ Experience</button>
+
+        <div class="t2-title-main" style="margin-top:25px;" contenteditable="true">Education</div>
+        <div id="t2-edu-list">
+            <div class="item-box" style="margin-bottom:15px;">
+                <button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>
+                <div style="display:flex; justify-content:space-between;">
+                    <div style="font-weight:bold; font-size:14px; color:#1e293b;" contenteditable="true">GNM Nursing (3rd Year) - 67%</div>
+                    <div style="font-size:12px; font-weight:bold; color:var(--dynamic-color);" contenteditable="true">2025</div>
+                </div>
+                <div style="font-size:13px; color:#666;" contenteditable="true">Gujarat Nursing Council (GNC)</div>
+            </div>
+            <div class="item-box" style="margin-bottom:15px;">
+                <button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>
+                <div style="display:flex; justify-content:space-between;">
+                    <div style="font-weight:bold; font-size:14px; color:#1e293b;" contenteditable="true">H.S.C (12th Grade) - 89.01%</div>
+                    <div style="font-size:12px; font-weight:bold; color:var(--dynamic-color);" contenteditable="true">2023</div>
+                </div>
+                <div style="font-size:13px; color:#666;" contenteditable="true">GSHEB Board</div>
+            </div>
+        </div>
+        <button class="add-btn no-print" onclick="addTL('t2-edu-list', 'item-box', 't2')">+ Education</button>
+    </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- ================= T3: FRESHER (FULL) ================== -->
+<!-- ======================================================= -->
+<div id="temp3" class="resume-template">
+    <div class="t3-header">
+        <div class="img-trigger t3-img" onclick="document.getElementById('globalPicUpload').click()"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ccc'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>" class="sync-pic"><div class="img-hint no-print">Upload</div></div>
+        <div>
+            <div class="t3-name" contenteditable="true">Your Name</div>
+            <div class="t3-job" contenteditable="true">Nursing Intern / Fresher</div>
+            <div style="display:flex; gap:15px; font-size:13px; color:#555; margin-top:10px; flex-wrap:wrap;" id="t3-contact-list">
+                <div class="item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>📍 <span contenteditable="true">Your Town, Devdhumi Dwarka</span></div>
+                <div class="item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>📞 <span contenteditable="true">9000000000</span></div>
+                <div class="item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>📧 <span contenteditable="true">yourname@example.com</span></div>
+            </div>
+            <button class="add-btn no-print" style="width:auto; padding:4px 10px; margin-top:5px;" onclick="addBasic('t3-contact-list', 'item-box')">+ Contact</button>
+        </div>
+    </div>
+    <div class="t3-body">
+        <div class="t3-col-left">
+            <div class="t3-title" contenteditable="true">Education</div>
+            <div id="t3-edu-list">
+                <div class="item-box" style="margin-bottom:15px; border-left:3px solid var(--dynamic-color); padding-left:15px;">
+                    <button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>
+                    <div style="font-weight:bold; font-size:15px; color:#222;" contenteditable="true">GNM Nursing (3rd Year)</div>
+                    <div style="font-size:12px; font-weight:bold; color:var(--dynamic-color); margin:3px 0;" contenteditable="true">2023 - 2025 | GNC</div>
+                    <div style="font-size:12px; color:#555;" contenteditable="true">Passed with 67%</div>
+                </div>
+                <div class="item-box" style="margin-bottom:15px; border-left:3px solid var(--dynamic-color); padding-left:15px;">
+                    <button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>
+                    <div style="font-weight:bold; font-size:15px; color:#222;" contenteditable="true">H.S.C (12th Grade)</div>
+                    <div style="font-size:12px; font-weight:bold; color:var(--dynamic-color); margin:3px 0;" contenteditable="true">2023 | GSHEB Board</div>
+                    <div style="font-size:12px; color:#555;" contenteditable="true">Passed with 89.01%</div>
+                </div>
+            </div>
+            <button class="add-btn no-print" onclick="addTL('t3-edu-list', 'item-box', 't3')">+ Education</button>
+
+            <div class="t3-title" style="margin-top:25px;" contenteditable="true">Internships</div>
+            <div id="t3-exp-list">
+                <div class="item-box" style="margin-bottom:15px; border-left:3px solid var(--dynamic-color); padding-left:15px;">
+                    <button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>
+                    <div style="font-weight:bold; font-size:15px; color:#222;" contenteditable="true">Clinical Nursing Intern</div>
+                    <div style="font-size:12px; font-weight:bold; color:var(--dynamic-color); margin:3px 0;" contenteditable="true">3 Months | G.G. Hospital, Jamnagar</div>
+                    <div style="font-size:12px; color:#555; line-height:1.4;" contenteditable="true">&#8226; Administered patient care and managed medication.<br>&#8226; Assisted in emergency trauma response.</div>
+                </div>
+            </div>
+            <button class="add-btn no-print" onclick="addTL('t3-exp-list', 'item-box', 't3')">+ Internship</button>
+        </div>
+        
+        <div class="t3-col-right">
+            <div class="item-box" style="background:var(--paper); border:1px solid #ddd; border-top:4px solid var(--dynamic-color); padding:15px; border-radius:6px; margin-bottom:25px;">
+                <button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:5px; right:5px;">×</button>
+                <div style="font-size:11px; font-weight:bold; color:#888; text-transform:uppercase;" contenteditable="true">License / Certification</div>
+                <div style="font-size:14px; font-weight:bold; color:#222; margin-top:3px;" contenteditable="true">Provisional Reg: XXXXXXXXX</div>
+            </div>
+
+            <div class="t3-title" contenteditable="true">Skills</div>
+            <div id="t3-skill-list">
+                <div class="item-box" style="margin-bottom:12px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><div style="display:flex; justify-content:space-between; font-size:12px; font-weight:bold; margin-bottom:4px;"><span contenteditable="true">Patient Advocacy</span><span class="val">95%</span></div><div class="t3-skill-bg" onclick="updateSkillBar(event, this)"><div class="t3-skill-fill" style="width:95%;"></div></div></div>
+                <div class="item-box" style="margin-bottom:12px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><div style="display:flex; justify-content:space-between; font-size:12px; font-weight:bold; margin-bottom:4px;"><span contenteditable="true">Emergency Care</span><span class="val">88%</span></div><div class="t3-skill-bg" onclick="updateSkillBar(event, this)"><div class="t3-skill-fill" style="width:88%;"></div></div></div>
+            </div>
+            <button class="add-btn no-print" onclick="addSkillItem('t3-skill-list', 't3-skill-bg', 't3-skill-fill')">+ Skill</button>
+
+            <div class="t3-title" style="margin-top:25px;" contenteditable="true">Languages</div>
+            <div id="t3-lang-list">
+                <div class="item-box t3-tag"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-6px;right:-6px;">×</button><span contenteditable="true">Gujarati</span></div>
+                <div class="item-box t3-tag"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-6px;right:-6px;">×</button><span contenteditable="true">Hindi</span></div>
+                <div class="item-box t3-tag"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-6px;right:-6px;">×</button><span contenteditable="true">English</span></div>
+            </div>
+            <button class="add-btn no-print" onclick="addBasic('t3-lang-list', 'item-box t3-tag')">+ Language</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- ================= T4: EXECUTIVE (FULL) ================ -->
+<!-- ======================================================= -->
+<div id="temp4" class="resume-template active">
+    <div class="t4-top-accent"></div>
+    <header class="t4-header">
+        <div style="flex-grow:1; padding-right:20px;">
+            <div class="t4-name" contenteditable="true">Your Name</div>
+            <div class="t4-role" contenteditable="true">Nursing Staff</div>
+            <div class="t4-contact-bar" id="t4-contact-list">
+                <div class="item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">📍 Your Town, Devdhumi Dwarka</span></div>
+                <div class="item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">📞 9000000000</span></div>
+                <div class="item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true">📧 yourname@example.com</span></div>
+            </div>
+            <button class="add-btn no-print" style="width:auto; padding:4px 10px;" onclick="addBasic('t4-contact-list', 'item-box')">+ Add Contact</button>
+        </div>
+        <div class="img-trigger t4-img" onclick="document.getElementById('globalPicUpload').click()"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ccc'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>" class="sync-pic"><div class="img-hint no-print">Upload Photo</div></div>
+    </header>
+
+    <div class="t4-main">
+        <div style="width:60%;">
+            <div class="t4-title" contenteditable="true">Clinical Experience</div>
+            <div class="t4-timeline" id="t4-exp-list">
+                <div class="t4-item item-box">
+                    <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px; right:auto;">×</button>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                        <div style="font-size:14px; font-weight:700; color:#111;" contenteditable="true">Nursing Intern</div>
+                        <div style="font-size:11px; font-weight:600; color:var(--dynamic-color);" contenteditable="true">3 Months</div>
+                    </div>
+                    <div style="font-size:12.5px; font-weight:600; color:#555; margin-bottom:6px;" contenteditable="true">G.G. Hospital, Jamnagar</div>
+                    <div style="font-size:12.5px; line-height:1.5; color:#555;" contenteditable="true">&#8226; Administered patient care and managed medication.<br>&#8226; Assisted in IV placements and wound dressing.</div>
+                </div>
+                <div class="t4-item item-box">
+                    <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px; right:auto;">×</button>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                        <div style="font-size:14px; font-weight:700; color:#111;" contenteditable="true">Nursing Intern</div>
+                        <div style="font-size:11px; font-weight:600; color:var(--dynamic-color);" contenteditable="true">1 Month</div>
+                    </div>
+                    <div style="font-size:12.5px; font-weight:600; color:#555; margin-bottom:6px;" contenteditable="true">Primary Health Centre (PHC), Jamnagar</div>
+                    <div style="font-size:12.5px; line-height:1.5; color:#555;" contenteditable="true">&#8226; Provided active support in OPD workflow.<br>&#8226; Conducted regular ANC and PNC check-ups.</div>
+                </div>
+            </div>
+            <button class="add-btn no-print" onclick="addTL('t4-exp-list', 't4-item item-box', 't4')">+ Add Experience</button>
+
+            <div class="t4-title" style="margin-top:20px;" contenteditable="true">Education</div>
+            <div class="t4-timeline" id="t4-edu-list">
+                <div class="t4-item item-box">
+                    <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px; right:auto;">×</button>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                        <div style="font-size:14px; font-weight:700; color:#111;" contenteditable="true">GNM Nursing (3rd Year)</div>
+                        <div style="font-size:11px; font-weight:600; color:var(--dynamic-color);" contenteditable="true">2025</div>
+                    </div>
+                    <div style="font-size:12.5px; font-weight:600; color:#555; margin-bottom:6px;" contenteditable="true">Gujarat Nursing Council (GNC)</div>
+                    <div style="font-size:12.5px; color:#555;" contenteditable="true">Completed with 67%</div>
+                </div>
+                <div class="t4-item item-box">
+                    <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px; right:auto;">×</button>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                        <div style="font-size:14px; font-weight:700; color:#111;" contenteditable="true">H.S.C (12th Grade)</div>
+                        <div style="font-size:11px; font-weight:600; color:var(--dynamic-color);" contenteditable="true">2023</div>
+                    </div>
+                    <div style="font-size:12.5px; font-weight:600; color:#555; margin-bottom:6px;" contenteditable="true">GSHEB Board</div>
+                    <div style="font-size:12.5px; color:#555;" contenteditable="true">Passed with 89.01%</div>
+                </div>
+            </div>
+            <button class="add-btn no-print" onclick="addTL('t4-edu-list', 't4-item item-box', 't4')">+ Add Education</button>
+        </div>
+
+        <div style="width:40%;">
+            <div class="item-box" style="background:rgba(0,0,0,0.03); border:1px solid #e5e7eb; padding:12px 15px; border-radius:6px; margin-bottom:30px;">
+                <button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:5px; right:5px;">×</button>
+                <div style="font-size:11px; font-weight:700; color:var(--dynamic-color); text-transform:uppercase; margin-bottom:2px;" contenteditable="true">Registration</div>
+                <div style="font-size:14px; font-weight:700; color:#111;" contenteditable="true">Provisional: XXXXXXXXX</div>
+            </div>
+
+            <div class="t4-title" contenteditable="true">Core Expertise</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;" id="t4-skill-list">
+                <div class="t4-tag item-box"><span contenteditable="true">Patient Advocacy (95%)</span><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button></div>
+                <div class="t4-tag item-box"><span contenteditable="true">Emergency Care (88%)</span><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button></div>
+                <div class="t4-tag item-box"><span contenteditable="true">Basic Patient Care (61%)</span><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button></div>
+            </div>
+            <button class="add-btn no-print" onclick="addBasic('t4-skill-list', 't4-tag item-box')">+ Add Skill</button>
+
+            <div class="t4-title" style="margin-top:20px;" contenteditable="true">Languages</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;" id="t4-lang-list">
+                <div class="t4-tag item-box" style="color:#555; background:#f3f4f6; border-color:#e5e7eb;"><span contenteditable="true">Gujarati</span><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button></div>
+                <div class="t4-tag item-box" style="color:#555; background:#f3f4f6; border-color:#e5e7eb;"><span contenteditable="true">Hindi</span><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button></div>
+                <div class="t4-tag item-box" style="color:#555; background:#f3f4f6; border-color:#e5e7eb;"><span contenteditable="true">English</span><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button></div>
+            </div>
+            <button class="add-btn no-print" onclick="addBasic('t4-lang-list', 't4-tag item-box', 'color:#555; background:#f3f4f6; border-color:#e5e7eb;')">+ Add Language</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- ================= T5: MATERIAL (FULL) ================= -->
+<!-- ======================================================= -->
+<div id="temp5" class="resume-template">
+    <div class="t5-banner"></div>
+    <div class="t5-content">
+        <!-- Left Column -->
+        <div class="t5-left">
+            <div class="t5-card t5-profile-card item-box">
+                <div class="img-trigger t5-img" onclick="document.getElementById('globalPicUpload').click()"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ccc'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>" class="sync-pic"><div class="img-hint no-print" style="bottom:30px;">Upload</div></div>
+                <div class="t5-name" contenteditable="true">Your Name</div>
+                <div class="t5-job" contenteditable="true">Nursing Staff</div>
+                <div id="t5-contact-list">
+                    <div class="t5-contact item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:0;">×</button>📍 <span contenteditable="true">Your Town, Dwarka</span></div>
+                    <div class="t5-contact item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:0;">×</button>📞 <span contenteditable="true">9000000000</span></div>
+                    <div class="t5-contact item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:0;">×</button>📧 <span contenteditable="true">yourname@example.com</span></div>
+                </div>
+                <button class="add-btn no-print" onclick="addBasic('t5-contact-list', 't5-contact item-box')">+ Add Detail</button>
+            </div>
+
+            <div class="t5-card">
+                <div class="t5-title" contenteditable="true">Professional Skills</div>
+                <div id="t5-skill-list">
+                    <div class="item-box" style="margin-bottom:12px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#333; margin-bottom:4px;"><span contenteditable="true">Patient Advocacy</span><span class="val">95%</span></div><div class="t5-skill-bg" onclick="updateSkillBar(event, this)"><div class="t5-skill-fill" style="width:95%;"></div></div></div>
+                    <div class="item-box" style="margin-bottom:12px;"><button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#333; margin-bottom:4px;"><span contenteditable="true">Emergency Care</span><span class="val">88%</span></div><div class="t5-skill-bg" onclick="updateSkillBar(event, this)"><div class="t5-skill-fill" style="width:88%;"></div></div></div>
+                </div>
+                <button class="add-btn no-print" onclick="addSkillItem('t5-skill-list', 't5-skill-bg', 't5-skill-fill')">+ Add Skill</button>
+            </div>
+            
+            <div class="t5-card">
+                <div class="t5-title" contenteditable="true">Languages</div>
+                <div id="t5-lang-list">
+                    <div class="t5-tag item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button><span contenteditable="true">Gujarati</span></div>
+                    <div class="t5-tag item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button><span contenteditable="true">Hindi</span></div>
+                    <div class="t5-tag item-box"><button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:-5px;right:-5px;">×</button><span contenteditable="true">English</span></div>
+                </div>
+                <button class="add-btn no-print" onclick="addBasic('t5-lang-list', 't5-tag item-box')">+ Add Language</button>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="t5-right">
+            <div class="t5-card item-box" style="border-left: 5px solid var(--dynamic-color);">
+                <button class="del-btn no-print" onclick="this.parentElement.remove()" style="top:10px; right:10px;">×</button>
+                <div style="font-size:12px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:1px; margin-bottom:5px;" contenteditable="true">Provisional Registration</div>
+                <div style="font-size:16px; font-weight:800; color:#1e293b;" contenteditable="true">Certificate No: XXXXXXXXX</div>
+            </div>
+
+            <div class="t5-card">
+                <div class="t5-title" contenteditable="true">Clinical Experience</div>
+                <div id="t5-exp-list">
+                    <div class="t5-timeline-item item-box">
+                        <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px;">×</button>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <div class="t5-role-text" contenteditable="true">Nursing Intern</div>
+                            <div class="t5-date-text" contenteditable="true">3 Months</div>
+                        </div>
+                        <div style="font-size:13px; color:var(--dynamic-color); font-weight:700; margin-bottom:6px;" contenteditable="true">G.G. Hospital, Jamnagar</div>
+                        <div style="font-size:13px; color:#475569; line-height:1.5;" contenteditable="true">&#8226; Administered basic patient care & recorded vitals.</div>
+                    </div>
+                    <div class="t5-timeline-item item-box">
+                        <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px;">×</button>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <div class="t5-role-text" contenteditable="true">Nursing Intern</div>
+                            <div class="t5-date-text" contenteditable="true">1 Month</div>
+                        </div>
+                        <div style="font-size:13px; color:var(--dynamic-color); font-weight:700; margin-bottom:6px;" contenteditable="true">PHC, Jamnagar</div>
+                        <div style="font-size:13px; color:#475569; line-height:1.5;" contenteditable="true">&#8226; Provided support in OPD workflow.</div>
+                    </div>
+                </div>
+                <button class="add-btn no-print" onclick="addTL('t5-exp-list', 't5-timeline-item item-box', 't5')">+ Add Experience</button>
+            </div>
+
+            <div class="t5-card">
+                <div class="t5-title" contenteditable="true">Education</div>
+                <div id="t5-edu-list">
+                    <div class="t5-timeline-item item-box">
+                        <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px;">×</button>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <div class="t5-role-text" contenteditable="true">GNM Nursing (3rd Year)</div>
+                            <div class="t5-date-text" contenteditable="true">2025</div>
+                        </div>
+                        <div style="font-size:13px; color:var(--dynamic-color); font-weight:700; margin-bottom:6px;" contenteditable="true">Gujarat Nursing Council (GNC)</div>
+                        <div style="font-size:13px; color:#475569;" contenteditable="true">Passed with 67%</div>
+                    </div>
+                    <div class="t5-timeline-item item-box">
+                        <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px;">×</button>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <div class="t5-role-text" contenteditable="true">H.S.C (12th Grade)</div>
+                            <div class="t5-date-text" contenteditable="true">2023</div>
+                        </div>
+                        <div style="font-size:13px; color:var(--dynamic-color); font-weight:700; margin-bottom:6px;" contenteditable="true">GSHEB Board</div>
+                        <div style="font-size:13px; color:#475569;" contenteditable="true">Passed with 89.01%</div>
+                    </div>
+                </div>
+                <button class="add-btn no-print" onclick="addTL('t5-edu-list', 't5-timeline-item item-box', 't5')">+ Add Education</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= JAVASCRIPT ENGINE ================= -->
+<script>
+    function switchTemplate(tempId, btnElement) {
+        document.querySelectorAll('.resume-template').forEach(el => el.classList.remove('active'));
+        document.getElementById(tempId).classList.add('active');
+        document.querySelectorAll('.dash-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+    }
+
+    document.getElementById('themeColor').addEventListener('input', function(e) {
+        document.documentElement.style.setProperty('--dynamic-color', e.target.value);
+    });
+
+    document.getElementById('globalPicUpload').addEventListener('change', function(e) {
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                document.querySelectorAll('.sync-pic').forEach(img => img.src = event.target.result);
+            };
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+
+    function updateSkillBar(event, element) {
+        let rect = element.getBoundingClientRect();
+        let percent = Math.round(((event.clientX - rect.left) / rect.width) * 100);
+        if(percent < 5) percent = 5; if(percent > 100) percent = 100;
+        element.firstElementChild.style.width = percent + '%';
+        element.previousElementSibling.querySelector('.val').innerText = percent + '%';
+    }
+
+    function addBasic(containerId, className, style='') {
+        const div = document.createElement('div');
+        div.className = className; if(style) div.style = style;
+        div.innerHTML = `<button class="del-btn no-print" onclick="this.parentElement.remove()">×</button><span contenteditable="true" spellcheck="false">New Item</span>`;
+        document.getElementById(containerId).appendChild(div);
+    }
+
+    function addSkillItem(containerId, bgClass, fillClass) {
+        const div = document.createElement('div');
+        div.className = 'item-box'; div.style.marginBottom = '12px';
+        div.innerHTML = `
+            <button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; font-weight:700; color:#333;">
+                <span contenteditable="true" spellcheck="false">New Skill</span><span class="val">50%</span>
+            </div>
+            <div class="${bgClass}" onclick="updateSkillBar(event, this)"><div class="${fillClass}" style="width:50%;"></div></div>
+        `;
+        document.getElementById(containerId).appendChild(div);
+    }
+
+    function addTL(containerId, className, type) {
+        const div = document.createElement('div');
+        div.className = className;
+        
+        if(type === 't1') {
+            div.innerHTML = `
+                <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px;right:auto;">×</button>
+                <div style="font-weight:bold; font-size:14px; color:#111;" contenteditable="true" spellcheck="false">Role/Degree | Year</div>
+                <div style="font-size:12px; color:#666; margin-bottom:5px;" contenteditable="true" spellcheck="false">Institution/Hospital</div>
+                <div style="font-size:12.5px; color:#444; line-height:1.4;" contenteditable="true" spellcheck="false">&#8226; Add details...</div>
+            `;
+        } else if(type === 't2') {
+             div.innerHTML = `
+                <button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <div style="font-weight:bold; font-size:15px; color:#1e293b;" contenteditable="true" spellcheck="false">Title / Role</div>
+                    <div style="font-size:12px; font-weight:bold; color:var(--dynamic-color);" contenteditable="true" spellcheck="false">Year</div>
+                </div>
+                <div style="font-size:13px; color:#666; margin-bottom:6px;" contenteditable="true" spellcheck="false">Organization Name</div>
+                <div style="font-size:13px; line-height:1.5; color:#444;" contenteditable="true" spellcheck="false">&#8226; Details...</div>
+            `;
+        } else if(type === 't3') {
+            div.innerHTML = `
+                <button class="del-btn no-print" onclick="this.parentElement.remove()">×</button>
+                <div style="font-weight:bold; font-size:15px; color:#222;" contenteditable="true" spellcheck="false">Title / Role</div>
+                <div style="font-size:12px; font-weight:bold; color:var(--dynamic-color); margin:3px 0;" contenteditable="true" spellcheck="false">Year | Org Name</div>
+                <div style="font-size:12px; color:#555; line-height:1.4;" contenteditable="true" spellcheck="false">&#8226; Description...</div>
+            `;
+        } else if(type === 't4') {
+            div.innerHTML = `
+                <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px; right:auto;">×</button>
+                <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                    <div style="font-size:14px; font-weight:700; color:#111;" contenteditable="true" spellcheck="false">New Title/Role</div>
+                    <div style="font-size:11px; font-weight:600; color:var(--dynamic-color);" contenteditable="true" spellcheck="false">Year</div>
+                </div>
+                <div style="font-size:12.5px; font-weight:600; color:#555; margin-bottom:6px;" contenteditable="true" spellcheck="false">Organization Name</div>
+                <div style="font-size:12.5px; line-height:1.5; color:#555;" contenteditable="true" spellcheck="false">&#8226; Add description...</div>
+            `;
+        } else if (type === 't5') {
+            div.innerHTML = `
+                <button class="del-btn no-print" onclick="this.parentElement.remove()" style="left:-15px;">×</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <div class="t5-role-text" contenteditable="true" spellcheck="false">New Title/Role</div>
+                    <div class="t5-date-text" contenteditable="true" spellcheck="false">Year</div>
+                </div>
+                <div style="font-size:13px; color:var(--dynamic-color); font-weight:700; margin-bottom:6px;" contenteditable="true" spellcheck="false">Organization Name</div>
+                <div style="font-size:13px; color:#475569;" contenteditable="true" spellcheck="false">&#8226; Add description...</div>
+            `;
+        }
+        document.getElementById(containerId).appendChild(div);
+    }
+</script>
+
+
+<!-- bv-fullscreen -->
+<style>#bv-fs-btn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483647;min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:#1f2937;color:#fff;font:600 14px sans-serif;cursor:pointer}
+html.bv-focus .bv-hide{display:none!important}
+html.bv-fallback body{position:fixed;inset:0;overflow:auto;margin:0}
+html:fullscreen{overflow:auto}
+@media print{#bv-fs-btn{display:none!important}}</style>
+<script>
+(function(){
+var d=document,r=d.documentElement,b=d.createElement('button'),on=false;
+b.id='bv-fs-btn';b.type='button';
+function set(v){on=v;r.classList.toggle('bv-focus',v);if(!v)r.classList.remove('bv-fallback');
+d.querySelectorAll('body>header,body>nav,body>footer,body>aside').forEach(function(e){if(!e.querySelector('button,input,select'))e.classList.toggle('bv-hide',v)});
+b.textContent=v?'\u2715 Exit full screen':'\u26F6 Full screen';}
+function fallback(){r.classList.add('bv-fallback')}
+b.addEventListener('click',function(e){e.stopPropagation();
+if(on){var x=d.exitFullscreen||d.webkitExitFullscreen;if((d.fullscreenElement||d.webkitFullscreenElement)&&x)x.call(d);set(false);return;}
+set(true);var q=r.requestFullscreen||r.webkitRequestFullscreen;
+if(!q){fallback();return;}
+try{var p=q.call(r);if(p&&p.catch)p.catch(fallback)}catch(err){fallback()}});
+['fullscreenchange','webkitfullscreenchange'].forEach(function(n){d.addEventListener(n,function(){if(!(d.fullscreenElement||d.webkitFullscreenElement))set(false)})});
+d.addEventListener('keydown',function(e){if(e.key==='Escape'&&on)set(false)});
+set(false);d.body.appendChild(b);
+})();
+</script>
+</body>
+</html>
